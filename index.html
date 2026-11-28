@@ -10,7 +10,7 @@
         .results div { padding: 10px; cursor: pointer; }
         .results div:hover { background: #eee; }
         
-        .top-nav { display: flex; gap: 12px; margin-bottom: 25px; flex-wrap: wrap; justify-content: center; }
+        .top-nav { display: flex; gap: 12px; margin-bottom: 18px; flex-wrap: wrap; justify-content: center; }
 
         .forms-btn {
             display: inline-flex; align-items: center; gap: 10px; background-color: #7248b9; color: white;
@@ -27,6 +27,19 @@
         }
         .about-btn:hover { background-color: #138496; }
 
+        /* Channels Bar */
+        .channels-bar {
+            display: flex; gap: 8px; flex-wrap: wrap; justify-content: center;
+            width: 100%; max-width: 800px; margin-bottom: 20px;
+        }
+        .channel-chip {
+            background: white; border: 1px solid #ccc; color: #333;
+            padding: 6px 14px; border-radius: 20px; font-size: 13px; font-weight: bold;
+            cursor: pointer; transition: all 0.2s ease; box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+        }
+        .channel-chip:hover { border-color: #007BFF; color: #007BFF; }
+        .channel-chip.active { background: #007BFF; color: white; border-color: #007BFF; }
+
         .video-wrapper {
             width: 100%; max-width: 800px; background: #000; border-radius: 8px;
             box-shadow: 0 4px 10px rgba(0,0,0,0.3); overflow: hidden; display: none; justify-content: center; align-items: center;
@@ -36,7 +49,14 @@
         .info-container { margin-top: 15px; margin-bottom: 8px; text-align: center; }
         .status-msg { margin: 0; color: #333; font-weight: bold; font-size: 18px; }
 
-        .actions-wrapper { display: flex; gap: 12px; margin-bottom: 20px; }
+        .actions-wrapper { display: flex; gap: 12px; margin-bottom: 20px; flex-wrap: wrap; justify-content: center; }
+
+        .share-btn {
+            display: inline-flex; align-items: center; gap: 8px; background-color: #6f42c1; color: white;
+            border: none; padding: 8px 16px; font-size: 14px; font-weight: bold; border-radius: 4px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1); cursor: pointer; transition: background 0.2s ease; display: none;
+        }
+        .share-btn:hover { background-color: #59339d; }
 
         .download-btn {
             display: inline-flex; align-items: center; gap: 8px; background-color: #007BFF; color: white;
@@ -77,7 +97,23 @@
         .card-details { padding: 10px; }
         .card-title { font-size: 14px; font-weight: bold; color: #333; text-overflow: ellipsis; white-space: nowrap; overflow: hidden; display: flex; align-items: center; }
         .card-title .title-duration { font-weight: normal; color: #777; font-family: monospace; font-size: 12px; background: #eee; padding: 2px 5px; border-radius: 3px; margin-right: 8px; flex-shrink: 0; }
-        .card-creator { font-size: 12px; color: #666; margin-top: 4px; text-overflow: ellipsis; white-space: nowrap; overflow: hidden; }
+        .card-footer { display: flex; justify-content: space-between; align-items: center; margin-top: 6px; gap: 8px; }
+        .card-creator { font-size: 12px; color: #666; text-overflow: ellipsis; white-space: nowrap; overflow: hidden; }
+        .card-share-btn {
+            background: #f0f0f5; border: 1px solid #ccc; color: #333;
+            padding: 3px 8px; font-size: 11px; font-weight: bold; border-radius: 4px;
+            cursor: pointer; flex-shrink: 0; transition: all 0.15s ease;
+        }
+        .card-share-btn:hover { background: #007BFF; color: white; border-color: #007BFF; }
+
+        /* Toast Notification */
+        .toast {
+            position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%) translateY(20px);
+            background: #28a745; color: white; padding: 10px 20px; border-radius: 4px;
+            font-size: 14px; font-weight: bold; box-shadow: 0 4px 10px rgba(0,0,0,0.25);
+            opacity: 0; pointer-events: none; transition: opacity 0.25s ease, transform 0.25s ease; z-index: 200;
+        }
+        .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
 
         .modal-overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0, 0, 0, 0.6); display: flex; justify-content: center; align-items: center; z-index: 100; opacity: 0; pointer-events: none; transition: opacity 0.3s ease; }
         .modal-overlay.open { opacity: 1; pointer-events: auto; }
@@ -100,6 +136,11 @@
         <button class="about-btn" onclick="openAboutModal()">About This Site</button>
     </div>
 
+    <!-- User Channels Bar -->
+    <div id="channelsBar" class="channels-bar">
+        <button class="channel-chip active" onclick="filterByChannel('All')">All Channels</button>
+    </div>
+
     <div id="videoWrapper" class="video-wrapper">
         <video id="player" controls autoplay controlsList="nodownload" disablePictureInPicture oncontextmenu="return false;"></video>
     </div>
@@ -109,6 +150,7 @@
     </div>
 
     <div class="actions-wrapper">
+        <button id="shareBtn" class="share-btn" onclick="shareCurrentVideo()">Share Video</button>
         <a id="downloadBtn" href="#" download class="download-btn">Download Video</a>
         <button id="loopBtn" class="loop-btn" onclick="toggleLoop()"><span id="loopText">Looping: OFF</span></button>
         <button id="resetBtn" class="reset-btn" onclick="resetPlayer()">Go Back</button>
@@ -122,6 +164,8 @@
         <div id="thumbnailGrid" class="thumbnail-grid"></div>
     </div>
 
+    <div id="toast" class="toast">Link copied to clipboard!</div>
+
     <div id="aboutModal" class="modal-overlay" onclick="closeAboutModal(event)">
         <div class="modal-content">
             <h2>About FREEVID!!</h2>
@@ -131,13 +175,15 @@
     </div>
 
     <script>
-        // 🌐 Updated to point to freevidv1 repository on the 'Videos' branch
         const GITHUB_API_URL = "https://api.github.com/repos/demoreviewtv-png/freevidv1/contents/videos?ref=Videos";
         const VIDEO_FOLDER = "https://raw.githubusercontent.com/demoreviewtv-png/freevidv1/Videos/videos/";
         const THUMBNAIL_FOLDER = "https://raw.githubusercontent.com/demoreviewtv-png/freevidv1/Videos/videos/thumbnails/";
 
         let serverVideos = [];
+        let uniqueChannels = new Set();
+        let currentSelectedChannel = "All";
         let currentlyPlayingTitle = "";
+        let currentlyPlayingFilename = "";
 
         function formatDuration(seconds) {
             if (isNaN(seconds) || seconds === Infinity || seconds <= 0) return "";
@@ -160,6 +206,36 @@
             return { title: cleanName, creator: "Unknown Creator" };
         }
 
+        function showToast(message) {
+            const toast = document.getElementById('toast');
+            toast.textContent = message;
+            toast.classList.add('show');
+            setTimeout(() => toast.classList.remove('show'), 2500);
+        }
+
+        function getShareUrl(filename) {
+            const url = new URL(window.location.href);
+            url.searchParams.set('v', filename);
+            return url.toString();
+        }
+
+        async function copyShareLink(filename, e) {
+            if (e) e.stopPropagation();
+            const shareUrl = getShareUrl(filename);
+            try {
+                await navigator.clipboard.writeText(shareUrl);
+                showToast("Video link copied to clipboard!");
+            } catch (err) {
+                prompt("Copy this video link:", shareUrl);
+            }
+        }
+
+        function shareCurrentVideo() {
+            if (currentlyPlayingFilename) {
+                copyShareLink(currentlyPlayingFilename);
+            }
+        }
+
         async function fetchVideoList() {
             const status = document.getElementById('status');
             const searchInput = document.getElementById('search');
@@ -174,7 +250,22 @@
                 if (serverVideos.length > 0) {
                     status.textContent = `Successfully synced! (${serverVideos.length} videos found)`;
                     searchInput.disabled = false;
+
+                    uniqueChannels.clear();
+                    serverVideos.forEach(video => {
+                        const meta = parseVideoMeta(video);
+                        if (meta.creator && meta.creator !== "Unknown Creator") {
+                            uniqueChannels.add(meta.creator);
+                        }
+                    });
+                    buildChannelsBar();
                     showRandomVideos();
+
+                    const params = new URLSearchParams(window.location.search);
+                    const sharedVideo = params.get('v');
+                    if (sharedVideo && serverVideos.includes(sharedVideo)) {
+                        selectVideo(sharedVideo);
+                    }
                 } else {
                     status.textContent = "Connected to storage, but no videos found inside /videos.";
                 }
@@ -183,24 +274,55 @@
             }
         }
 
+        function buildChannelsBar() {
+            const bar = document.getElementById('channelsBar');
+            bar.innerHTML = `<button class="channel-chip ${currentSelectedChannel === 'All' ? 'active' : ''}" onclick="filterByChannel('All')">All Channels</button>`;
+
+            uniqueChannels.forEach(channel => {
+                const chip = document.createElement('button');
+                chip.className = `channel-chip ${currentSelectedChannel === channel ? 'active' : ''}`;
+                chip.textContent = channel;
+                chip.onclick = () => filterByChannel(channel);
+                bar.appendChild(chip);
+            });
+        }
+
+        function filterByChannel(channelName) {
+            currentSelectedChannel = channelName;
+            buildChannelsBar();
+
+            if (channelName === "All") {
+                showRandomVideos();
+            } else {
+                showCreatorGrid(channelName);
+            }
+        }
+
         function selectVideo(video) {
             const meta = parseVideoMeta(video);
             const videoSrc = VIDEO_FOLDER + encodeURIComponent(video);
+            const shareBtn = document.getElementById('shareBtn');
             const dlBtn = document.getElementById('downloadBtn');
             const loopBtn = document.getElementById('loopBtn');
             const resetBtn = document.getElementById('resetBtn');
             const player = document.getElementById('player');
 
             currentlyPlayingTitle = meta.title;
+            currentlyPlayingFilename = video;
             player.src = videoSrc;
             document.getElementById('videoWrapper').style.display = "flex";
             document.getElementById('search').value = meta.title;
             document.getElementById('status').textContent = "Now playing: " + meta.title;
+
+            const url = new URL(window.location.href);
+            url.searchParams.set('v', video);
+            window.history.replaceState({}, '', url);
             
             player.loop = video.includes("[AutoLoop]");
             loopBtn.classList.toggle('active', player.loop);
             document.getElementById('loopText').textContent = player.loop ? "Looping: ON" : "Looping: OFF";
             loopBtn.style.display = "inline-flex";
+            shareBtn.style.display = "inline-flex";
 
             if (video.includes("[Downloadable]")) {
                 dlBtn.href = videoSrc;
@@ -209,7 +331,15 @@
             } else { dlBtn.style.display = "none"; }
             
             resetBtn.style.display = "inline-flex";
-            if (meta.creator && meta.creator !== "Unknown Creator") { showCreatorGrid(meta.creator); } else { showRandomVideos(); }
+            if (meta.creator && meta.creator !== "Unknown Creator") {
+                currentSelectedChannel = meta.creator;
+                buildChannelsBar();
+                showCreatorGrid(meta.creator);
+            } else {
+                currentSelectedChannel = "All";
+                buildChannelsBar();
+                showRandomVideos();
+            }
         }
 
         document.getElementById('player').addEventListener('loadedmetadata', function() {
@@ -231,13 +361,15 @@
         }
 
         function showRandomVideos() {
+            currentSelectedChannel = "All";
+            buildChannelsBar();
             document.getElementById('creatorHeader').textContent = "Discover Videos";
             const shuffled = [...serverVideos].sort(() => 0.5 - Math.random());
             buildGridCards(shuffled.slice(0, 9));
         }
 
         function showCreatorGrid(creatorName) {
-            document.getElementById('creatorHeader').textContent = `More Videos From: ${creatorName}`;
+            document.getElementById('creatorHeader').textContent = `Channel: ${creatorName}`;
             const matches = serverVideos.filter(video => parseVideoMeta(video).creator.toLowerCase() === creatorName.toLowerCase());
             buildGridCards(matches);
         }
@@ -284,11 +416,27 @@
                 });
                 
                 const tSpan = document.createElement('span'); tSpan.textContent = meta.title; titleDiv.appendChild(tSpan);
-                const creatorDiv = document.createElement('div'); creatorDiv.className = "card-creator";
+
+                const footerDiv = document.createElement('div');
+                footerDiv.className = "card-footer";
+
+                const creatorDiv = document.createElement('div');
+                creatorDiv.className = "card-creator";
                 creatorDiv.textContent = meta.creator;
 
-                detailsDiv.appendChild(titleDiv); detailsDiv.appendChild(creatorDiv);
-                card.appendChild(previewDiv); card.appendChild(detailsDiv); grid.appendChild(card);
+                const shareCardBtn = document.createElement('button');
+                shareCardBtn.className = "card-share-btn";
+                shareCardBtn.textContent = "Share";
+                shareCardBtn.onclick = (e) => copyShareLink(video, e);
+
+                footerDiv.appendChild(creatorDiv);
+                footerDiv.appendChild(shareCardBtn);
+
+                detailsDiv.appendChild(titleDiv);
+                detailsDiv.appendChild(footerDiv);
+                card.appendChild(previewDiv);
+                card.appendChild(detailsDiv);
+                grid.appendChild(card);
             });
         }
 
@@ -316,9 +464,16 @@
             document.getElementById('videoWrapper').style.display = "none";
             document.getElementById('search').value = "";
             document.getElementById('status').textContent = `Successfully synced! (${serverVideos.length} found)`;
+            document.getElementById('shareBtn').style.display = "none";
             document.getElementById('downloadBtn').style.display = "none";
             document.getElementById('loopBtn').style.display = "none";
             document.getElementById('resetBtn').style.display = "none";
+            currentlyPlayingFilename = "";
+
+            const url = new URL(window.location.href);
+            url.searchParams.delete('v');
+            window.history.replaceState({}, '', url);
+
             showRandomVideos(); 
         }
 
