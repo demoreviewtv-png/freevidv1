@@ -21,4 +21,4 @@ V1.2.0 - Set Up On "Vercel.com" Replacing "Wasmer.io" //
 Wasmer did not support our github repo.
 
 V1.2.1 - Added more thumbnails to videos //
-wowzers
+No Notes
